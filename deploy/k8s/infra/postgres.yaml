@@ -1,0 +1,27 @@
+apiVersion: acid.zalan.do/v1
+kind: postgresql
+metadata:
+  name: sports-pg
+  namespace: sports-club
+spec:
+  teamId: sports
+  numberOfInstances: 3
+  postgresql:
+    version: "17"
+  patroni:
+    synchronous_mode: true
+  volume:
+    size: 2Gi
+  users:
+    app: []
+  databases:
+    auth_db: app
+    member_db: app
+    rateplan_db: app
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi

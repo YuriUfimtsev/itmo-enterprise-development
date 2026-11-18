@@ -34,3 +34,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Fault injection state ###
+tests/faults/state/

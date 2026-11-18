@@ -4,6 +4,5 @@ include(
     "member-service",
     "rateplan-service",
     "auth-service",
-    "eureka",
     "gateway"
 )

@@ -48,25 +48,24 @@ services:
     ports:
       - '9092:9092'
 
-  eureka:
-    build:
-      context: .
-      dockerfile: eureka/Dockerfile
-    ports:
-      - '8761:8761'
-
   gateway:
+    image: sports-club/gateway:latest
     build:
       context: .
       dockerfile: gateway/Dockerfile
     ports:
       - '8080:8080'
     environment:
-      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://eureka:8761/eureka/
+      AUTH_SERVICE_URL: http://auth-service:8081
+      MEMBER_SERVICE_URL: http://member-service:8082
+      RATEPLAN_SERVICE_URL: http://rateplan-service:8083
     depends_on:
-      - eureka
+      - auth-service
+      - member-service
+      - rateplan-service
 
   auth-service:
+    image: sports-club/auth-service:latest
     build:
       context: .
       dockerfile: auth-service/Dockerfile
@@ -74,12 +73,11 @@ services:
       - '8081:8081'
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/auth_db
-      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://eureka:8761/eureka/
     depends_on:
       - auth-db
-      - eureka
 
   member-service:
+    image: sports-club/member-service:latest
     build:
       context: .
       dockerfile: member-service/Dockerfile
@@ -88,13 +86,12 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://member-db:5432/member_db
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://eureka:8761/eureka/
     depends_on:
       - member-db
-      - eureka
       - kafka
 
   rateplan-service:
+    image: sports-club/rateplan-service:latest
     build:
       context: .
       dockerfile: rateplan-service/Dockerfile
@@ -103,10 +100,8 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://rateplan-db:5432/rateplan_db
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://eureka:8761/eureka/
     depends_on:
       - rateplan-db
-      - eureka
       - kafka
 
 volumes:
