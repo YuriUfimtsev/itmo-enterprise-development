@@ -28,24 +28,49 @@
 
 | Сервис | Порт | Описание                                                                                          |
 |--------|------|---------------------------------------------------------------------------------------------------|
-| Gateway | 8080 | API-шлюз                                                                                          |
+| Gateway | 8080 | API-шлюз: маршрутизация, проверка JWT администратора, повтор GET-запросов, CircuitBreaker         |
 | Auth Service | 8081 | Регистрация и аутентификация администраторов                                                      |
 | Member Service | 8082 | Регистрация посетителей и учет посещений, работа с абонементами (подписками)                      |
 | RatePlan Service | 8083 | Создание, обновление и деактивация тарифных планов, публикация событий в очередь (outbox паттерн) |
-| Eureka Server | 8761 | Сервис обнаружения                                                                                |
+
+Все запросы через gateway, кроме `/api/auth/**`, требуют заголовок `Authorization: Bearer <JWT>`, полученный при входе администратора.
 
 ### Запуск
 
 Запуск всего приложения через Docker Compose: `docker compose up --build`
 
 Запуск вручную:
-1. Поднять базы данных: `docker compose up -d auth-db member-db rateplan-db`
-2. Запустить Eureka: `./gradlew eureka:bootRun`
-3. Запустить микросервисы и Gateway:
+1. Поднять базы данных и Kafka: `docker compose up -d auth-db member-db rateplan-db kafka`
+2. Запустить микросервисы и Gateway:
   - `./gradlew gateway:bootRun`
   - `./gradlew auth-service:bootRun`
   - `./gradlew member-service:bootRun`
   - `./gradlew rateplan-service:bootRun`
+
+### Распределённая архитектура
+
+Целевая архитектура описана диаграммами в [!docs/architecture](./!docs/architecture/). Манифесты Kubernetes лежат в [deploy/k8s](./deploy/k8s/):
+
+| Компонент | Реализация |
+|-----------|------------|
+| Балансировщик | Nginx Ingress (2 реплики) → Service gateway |
+| Микросервисы | Deployment по 2 реплики, HPA для gateway (2..4) и member-service (2..6), PodDisruptionBudget, health-пробы Actuator |
+| СУБД | PostgreSQL 17, кластер Patroni (Zalando postgres-operator): primary + 2 реплики, одна синхронная |
+| Брокер сообщений | Kafka 3.9 (Strimzi, KRaft): 3 узла, топик `rateplan-events` с 3 партициями, RF=3, `min.insync.replicas=2` |
+
+Развёртывание (нужны `kubectl`, `helm` и доступ к кластеру):
+1. Собрать образы: `docker compose build` (образы `sports-club/*:latest`). Для локального кластера kind их нужно загрузить командой `kind load docker-image`, для облачного — опубликовать в реестр и указать в [kustomization.yaml](./deploy/k8s/app/kustomization.yaml).
+2. Установить операторы и развернуть систему: `./deploy/install.sh` (для кластера без LoadBalancer — `INGRESS_SERVICE_TYPE=NodePort ./deploy/install.sh`).
+3. Локально открыть доступ к Ingress: `kubectl -n ingress-nginx port-forward service/ingress-nginx-controller 8080:80`.
+
+### Нагрузка и отказы
+
+- [Модель нагрузки](./!docs/models/load-model.md), генератор — [tests/load/load.js](./tests/load/load.js) (k6):
+  `k6 run -e BASE_URL=http://localhost:8080 -e RATE=2 -e DURATION=2m tests/load/load.js`
+- [Модель отказов](./!docs/models/failure-model.md), скрипт — [tests/faults/failures.sh](./tests/faults/failures.sh):
+  `./tests/faults/failures.sh --target postgres-primary --count 3 --interval 60`
+
+Для проверки под отказами оба скрипта запускаются одновременно, генератор нагрузки — с `MODE=fault`.
 
 ### OpenAPI / Swagger UI
 
