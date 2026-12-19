@@ -1,0 +1,10 @@
+{
+  "name": "avail-1-1",
+  "rate": 10,
+  "warmup": 15,
+  "seconds": 180,
+  "vus": 60,
+  "faults": 1,
+  "start_ms": 1797173886738,
+  "k6_exit": 0
+}

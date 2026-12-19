@@ -1,0 +1,4 @@
+run,rate,seconds,start_utc,faults,faults_per_hour,scenarios,success,availability,requests,rps,failed_http,http_availability,mean_ms,p50_ms,p95_ms,p99_ms,k6_exit,data_errors,control_failed,unknown_results,dropped_iterations,dropped_window,visit,visit_ok,lookup,lookup_ok,signup,signup_ok,statuses
+avail-0-1,10,180,2026-12-13T14:55:01.071000+00:00,0,0.0,1800,1800,1.0,2513,13.961,0,1.0,19.33,15.0,26.72,202.189,0,0,0,0,0,0,1259,1259,369,369,172,172,200=2513
+avail-1-1,10,180,2026-12-13T14:58:21.738000+00:00,1,20.0,1800,1681,0.933889,2499,13.883,119,0.952381,31.416,15.766,33.267,466.998,0,0,0,0,0,0,1279,1279,343,224,178,178,200=2380 500=41 503=78
+avail-2-1,10,180,2026-12-13T15:01:42.030000+00:00,2,40.0,1800,1584,0.88,2534,14.078,216,0.914759,33.439,16.759,38.243,911.286,0,0,0,0,0,0,1261,1261,344,128,195,195,200=2318 500=74 503=142

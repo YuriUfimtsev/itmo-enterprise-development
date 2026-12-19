@@ -4,26 +4,61 @@ server:
 spring:
   application:
     name: gateway
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 3s
   cloud:
+    circuitbreaker:
+      resilience4j:
+        disable-time-limiter: true
     gateway:
       server:
         webmvc:
           routes:
             - id: auth-service
-              uri: lb://auth-service
+              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/auth/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: auth-service
             - id: member-service
-              uri: lb://member-service
+              uri: ${MEMBER_SERVICE_URL:http://localhost:8082}
               predicates:
                 - Path=/api/members/**,/api/attendances/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: member-service
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
             - id: rateplan-service
-              uri: lb://rateplan-service
+              uri: ${RATEPLAN_SERVICE_URL:http://localhost:8083}
               predicates:
                 - Path=/api/rate-plans/**,/api/outbox/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: rateplan-service
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
           trusted-proxies: ".*"
 
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka/
+jwt:
+  secret: c2VjcmV0S2V5Rm9ySnd0VG9rZW5HZW5lcmF0aW9uMTIzNDU2Nzg5MA==
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
