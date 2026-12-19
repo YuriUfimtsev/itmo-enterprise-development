@@ -1,0 +1,57 @@
+time="2026-12-13T14:52:00Z" level=info msg="club_start=1797173520626" source=console
+time="2026-12-13T14:52:12Z" level=warning msg="Insufficient VUs, reached 60 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=club
+
+
+  █ THRESHOLDS
+
+    checks
+    ✗ 'rate==1' rate=96.80%
+
+    control_failed
+    ✓ 'count==0' count=0
+
+    data_errors
+    ✓ 'count==0' count=0
+
+    dropped_iterations
+    ✗ 'count==0' count=41
+
+    http_req_failed
+    ✗ 'rate==0' rate=5.36%
+
+    unknown_results
+    ✗ 'count==0' count=5
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......................: 17199  224.680313/s
+    checks_succeeded...................: 96.80% 16650 out of 17199
+    checks_failed......................: 3.19%  549 out of 17199
+
+
+    CUSTOM
+    control_failed.........................: 0      0/s
+    data_errors............................: 0      0/s
+    scenario_success.......................: 92.63% 6910 out of 7459
+    unknown_results........................: 5      0.065318/s
+
+    HTTP
+    http_req_duration......................: avg=121.77ms min=3.62ms med=63.63ms max=3.15s p(90)=261.7ms  p(95)=393.84ms
+    http_req_failed........................: 5.36%  554 out of 10334
+    http_reqs..............................: 10334  134.998916/s
+
+    EXECUTION
+    dropped_iterations.....................: 41     0.535606/s
+    iteration_duration.....................: avg=169.77ms min=4.11ms med=90.33ms max=3.39s p(90)=366.92ms p(95)=551.65ms
+    iterations.............................: 7459   97.441157/s
+    vus....................................: 39     min=0            max=59
+    vus_max................................: 60     min=60           max=60
+
+    NETWORK
+    data_received..........................: 3.1 MB 40 kB/s
+    data_sent..............................: 4.0 MB 52 kB/s
+
+
+
+time="2026-12-13T14:53:16Z" level=error msg="thresholds on metrics 'checks, dropped_iterations, http_req_failed, unknown_results' have been crossed"

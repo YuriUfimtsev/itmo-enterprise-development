@@ -1,0 +1,52 @@
+time="2026-12-13T14:46:34Z" level=info msg="club_start=1797173194278" source=console
+
+
+  █ THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    control_failed
+    ✓ 'count==0' count=0
+
+    data_errors
+    ✓ 'count==0' count=0
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+    unknown_results
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......................: 1846    24.120129/s
+    checks_succeeded...................: 100.00% 1846 out of 1846
+    checks_failed......................: 0.00%   0 out of 1846
+
+
+    CUSTOM
+    control_failed.........................: 0       0/s
+    data_errors............................: 0       0/s
+    scenario_success.......................: 100.00% 751 out of 751
+    unknown_results........................: 0       0/s
+
+    HTTP
+    http_req_duration......................: avg=20.41ms min=8.23ms  med=19.78ms max=196.96ms p(90)=26.17ms p(95)=31.35ms
+    http_req_failed........................: 0.00%   0 out of 1095
+    http_reqs..............................: 1095    14.307444/s
+
+    EXECUTION
+    dropped_iterations.....................: 0       0/s
+    iteration_duration.....................: avg=28.75ms min=15.52ms med=23.62ms max=257.81ms p(90)=52.28ms p(95)=61.14ms
+    iterations.............................: 751     9.812685/s
+    vus....................................: 0       min=0          max=1
+    vus_max................................: 60      min=60         max=60
+
+    NETWORK
+    data_received..........................: 322 kB  4.2 kB/s
+    data_sent..............................: 425 kB  5.5 kB/s

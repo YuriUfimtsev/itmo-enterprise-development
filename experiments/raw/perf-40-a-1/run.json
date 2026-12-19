@@ -1,0 +1,10 @@
+{
+  "name": "perf-40-a-1",
+  "rate": 40,
+  "warmup": 15,
+  "seconds": 60,
+  "vus": 60,
+  "faults": 0,
+  "start_ms": 1797173356467,
+  "k6_exit": 0
+}
