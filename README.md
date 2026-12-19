@@ -1,3 +1,5 @@
+[Этап 3. Развёртывание, производительность и доступность](./!docs/experiments/README.md)
+
 ### Задание
 Разработать систему учета посетителей в спортклубе. Имеются различные планы посещений: неограниченный,
 только в первой половине дня, только во второй половине дня, 3 раза в неделю. По идентификатору
@@ -59,18 +61,18 @@
 | Брокер сообщений | Kafka 3.9 (Strimzi, KRaft): 3 узла, топик `rateplan-events` с 3 партициями, RF=3, `min.insync.replicas=2` |
 
 Развёртывание (нужны `kubectl`, `helm` и доступ к кластеру):
-1. Собрать образы: `docker compose build` (образы `sports-club/*:latest`). Для локального кластера kind их нужно загрузить командой `kind load docker-image`, для облачного — опубликовать в реестр и указать в [kustomization.yaml](./deploy/k8s/app/kustomization.yaml).
-2. Установить операторы и развернуть систему: `./deploy/install.sh` (для кластера без LoadBalancer — `INGRESS_SERVICE_TYPE=NodePort ./deploy/install.sh`).
-3. Локально открыть доступ к Ingress: `kubectl -n ingress-nginx port-forward service/ingress-nginx-controller 8080:80`.
+1. Собрать образы: `docker compose build` (образы `sports-club/*:latest`). Для локального кластера kind их нужно загрузить командой `kind load docker-image`, для облачного кластера их нужно опубликовать в реестр и указать в [kustomization.yaml](./deploy/k8s/app/kustomization.yaml).
+2. Установить операторы и развернуть систему: `./deploy/install.sh` (для кластера без LoadBalancer `INGRESS_SERVICE_TYPE=NodePort ./deploy/install.sh`).
+3. Если порт 8080 не проброшен, открыть доступ к Ingress: `kubectl -n ingress-nginx port-forward service/ingress-nginx-controller 8080:80`.
 
 ### Нагрузка и отказы
 
-- [Модель нагрузки](./!docs/models/load-model.md), генератор — [tests/load/load.js](./tests/load/load.js) (k6):
+- [Модель нагрузки](./!docs/models/load-model.md), генератор [tests/load/load.js](./tests/load/load.js) (k6):
   `k6 run -e BASE_URL=http://localhost:8080 -e RATE=2 -e DURATION=2m tests/load/load.js`
-- [Модель отказов](./!docs/models/failure-model.md), скрипт — [tests/faults/failures.sh](./tests/faults/failures.sh):
+- [Модель отказов](./!docs/models/failure-model.md), скрипт [tests/faults/failures.sh](./tests/faults/failures.sh):
   `./tests/faults/failures.sh --target postgres-primary --count 3 --interval 60`
 
-Для проверки под отказами оба скрипта запускаются одновременно, генератор нагрузки — с `MODE=fault`.
+При испытаниях с отказами запускать оба скрипта одновременно. Для k6 задать `MODE=fault`.
 
 ### OpenAPI / Swagger UI
 
