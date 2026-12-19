@@ -21,7 +21,14 @@ STATE_FILE=""
 
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
 die() { log "ОШИБКА: $*" >&2; exit 1; }
-k() { kubectl -n "$NS" "$@"; }
+cluster() {
+  if [[ -n "${FAULT_CONTEXT:-}" ]]; then
+    kubectl --context "$FAULT_CONTEXT" "$@"
+  else
+    kubectl "$@"
+  fi
+}
+k() { cluster -n "$NS" "$@"; }
 
 usage() {
   cat <<'EOF'
@@ -39,7 +46,7 @@ usage() {
 
 --kind restart удаляет один Pod цели, --kind pause останавливает все реплики auth-service
 или rateplan-service на --duration секунд. Переменные окружения: NAMESPACE (sports-club),
-BASE_URL (http://localhost:8080) — адрес Ingress для контрольного запроса.
+Адрес Ingress для контрольного запроса задаётся через BASE_URL (http://localhost:8080).
 EOF
   exit "${1:-0}"
 }
@@ -171,8 +178,8 @@ restore_from() {
   deployment=$(sed -n 's/^DEPLOYMENT=//p' "$1")
   replicas=$(sed -n 's/^REPLICAS=//p' "$1")
   [[ -n "$namespace" && -n "$deployment" && -n "$replicas" ]] || die "повреждён файл состояния $1"
-  log "восстановление: $deployment — $replicas реплик"
-  kubectl -n "$namespace" scale deployment "$deployment" --replicas="$replicas" >/dev/null
+  log "восстановление: $deployment, реплик $replicas"
+  cluster -n "$namespace" scale deployment "$deployment" --replicas="$replicas" >/dev/null
 }
 
 no_pods_left() {

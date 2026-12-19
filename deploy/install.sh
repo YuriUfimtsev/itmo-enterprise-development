@@ -20,7 +20,7 @@ helm upgrade --install ingress-nginx ingress-nginx \
 kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=300s
 
 if ! kubectl get apiservice v1beta1.metrics.k8s.io >/dev/null 2>&1; then
-  echo "==> metrics-server (нужен для HPA)"
+  echo "==> metrics-server"
   helm upgrade --install metrics-server metrics-server \
     --repo https://kubernetes-sigs.github.io/metrics-server/ \
     --version 3.12.2 --namespace kube-system \
@@ -42,5 +42,4 @@ for d in auth-service rateplan-service member-service gateway; do
   kubectl -n "$NS" rollout status "deployment/$d" --timeout=600s
 done
 
-echo "Готово. Адрес приложения — внешний адрес сервиса ingress-nginx-controller:"
 kubectl -n ingress-nginx get service ingress-nginx-controller

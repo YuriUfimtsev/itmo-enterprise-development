@@ -206,16 +206,23 @@ function newMember(data, email) {
 }
 
 export default function (data) {
+  if (__ENV.TRACE_START && exec.scenario.iterationInTest === 0) {
+    console.log("club_start=" + exec.scenario.startTime);
+  }
   const roll = Math.random() * 100;
+  let flow;
   let success;
   if (roll < MIX[0]) {
+    flow = 'visit';
     success = turnstile(data);
   } else if (roll < MIX[0] + MIX[1]) {
+    flow = 'lookup';
     success = adminLookup(data);
   } else {
+    flow = 'signup';
     success = newMember(data, `k6-${data.runId}-new-${exec.scenario.iterationInTest}@load.test`);
   }
-  scenarioSuccess.add(success);
+  scenarioSuccess.add(success, { flow });
 }
 
 export function teardown(data) {
